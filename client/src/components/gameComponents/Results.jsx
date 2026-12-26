@@ -1,49 +1,55 @@
 const Results = ({ results, eliminatedPlayers, missedPlayer, winner }) => {
   // Results modal that happens after every round centered in the middle
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="flex w-[560px] flex-col gap-4 rounded-xl border border-zinc-800 bg-zinc-900 p-7">
+    <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 px-3 backdrop-blur-sm">
+      <div className="flex max-h-[85dvh] w-full max-w-[560px] flex-col gap-4 overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-900 p-4 sm:p-7">
         <h1 className="text-center text-xl font-bold text-zinc-100">
           Round Results
         </h1>
-        {/* Categories listing */}
-        <div className="grid grid-cols-6 gap-2 border-b border-zinc-800 pb-2 text-center text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
-          <span>Player</span>
-          <span>Passed</span>
-          <span>Tests</span>
-          <span>Exec (ms)</span>
-          <span>Submit (s)</span>
-          <span>Score</span>
-        </div>
-        {/* Create a list of each players results */}
-        {results.map((result, index) => (
-          <div
-            key={index}
-            className="grid grid-cols-6 gap-2 border-b border-zinc-800/60 pb-2 text-center text-sm text-zinc-300 last:border-b-0"
-          >
-            <span className="font-semibold text-zinc-100">
-              {result.player.username}
-            </span>
-            <span
-              className={
-                result.passed
-                  ? "font-medium text-emerald-400"
-                  : "font-medium text-rose-400"
-              }
-            >
-              {result.passed ? "Yes" : "No"}
-            </span>
-            <span>{result?.testCasesPassed}</span>
-            <span>
-              {result.executionTime != null
-                ? Math.round(result.executionTime)
-                : "N/A"}
-            </span>
-            <span>{result?.submitTime}</span>
-            {/* Total score */}
-            <span className="font-semibold text-[#ffd99d]">{result.score}</span>
+        <div className="overflow-x-auto">
+          <div className="min-w-[420px] space-y-2">
+            {/* Categories listing */}
+            <div className="grid grid-cols-6 gap-2 border-b border-zinc-800 pb-2 text-center text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+              <span>Player</span>
+              <span>Passed</span>
+              <span>Tests</span>
+              <span>Exec (ms)</span>
+              <span>Submit (s)</span>
+              <span>Score</span>
+            </div>
+            {/* Create a list of each players results */}
+            {results.map((result, index) => (
+              <div
+                key={index}
+                className="grid grid-cols-6 gap-2 border-b border-zinc-800/60 pb-2 text-center text-sm text-zinc-300 last:border-b-0"
+              >
+                <span className="truncate font-semibold text-zinc-100">
+                  {result.player.username}
+                </span>
+                <span
+                  className={
+                    result.passed
+                      ? "font-medium text-emerald-400"
+                      : "font-medium text-rose-400"
+                  }
+                >
+                  {result.passed ? "Yes" : "No"}
+                </span>
+                <span>{result?.testCasesPassed}</span>
+                <span>
+                  {result.executionTime != null
+                    ? Math.round(result.executionTime)
+                    : "N/A"}
+                </span>
+                <span>{result?.submitTime}</span>
+                {/* Total score */}
+                <span className="font-semibold text-[#ffd99d]">
+                  {result.score}
+                </span>
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
 
         {/* Missed Player */}
         {missedPlayer && (

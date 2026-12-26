@@ -71,7 +71,7 @@ const ChooseUsername = () => {
 
   // Render
   return (
-    <main className="relative flex min-h-[calc(100vh-72px)] justify-center overflow-hidden bg-[#0b0b0b] px-5 py-32 text-[#e8d9c0]">
+    <main className="relative flex min-h-[calc(100vh-72px)] justify-center overflow-hidden bg-[#0b0b0b] px-5 py-14 sm:py-32 text-[#e8d9c0]">
       <div
         className="pointer-events-none absolute inset-0 opacity-35"
         style={{
@@ -84,15 +84,15 @@ const ChooseUsername = () => {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,rgba(0,0,0,0.72)_100%)]" />
 
       <section className="relative w-full max-w-[465px]">
-        <header className="mb-14 text-center">
-          <h1 className="font-mono text-6xl font-black leading-[0.9] tracking-[-0.08em] text-[#ffd89a] sm:text-7xl">
+        <header className="mb-10 sm:mb-14 text-center">
+          <h1 className="font-mono text-5xl font-black leading-[0.9] tracking-[-0.08em] text-[#ffd89a] sm:text-7xl">
             CODE
             <br />
             CHAMBER
           </h1>
         </header>
 
-        <div className="border border-[#aa936f] bg-[#0d0d0d]/95 px-10 py-11 shadow-[0_0_60px_rgba(0,0,0,0.55)]">
+        <div className="border border-[#aa936f] bg-[#0d0d0d]/95 px-6 py-8 sm:px-10 sm:py-11 shadow-[0_0_60px_rgba(0,0,0,0.55)]">
           <p className="mb-9 font-mono text-sm text-[#c7baa4]">
             Username Must Be Entered To Play The Game.
           </p>

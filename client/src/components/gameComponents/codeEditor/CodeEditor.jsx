@@ -483,9 +483,10 @@ const CodeEditor = ({
       {/* Drag handle between editor and output */}
       <div
         onMouseDown={handleDragStart}
-        className="group flex h-1.5 shrink-0 cursor-row-resize items-center justify-center bg-zinc-900 hover:bg-zinc-800"
+        onTouchStart={handleDragStart}
+        className="group flex h-5 shrink-0 cursor-row-resize touch-none items-center justify-center bg-zinc-900 hover:bg-zinc-800 md:h-1.5"
       >
-        <div className="h-0.5 w-10 rounded-full bg-zinc-700 group-hover:bg-[#ffd687]/75" />
+        <div className="h-1 w-12 rounded-full bg-zinc-700 group-hover:bg-[#ffd687]/75 md:h-0.5 md:w-10" />
       </div>
 
       <div

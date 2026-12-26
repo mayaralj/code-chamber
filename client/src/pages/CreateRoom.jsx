@@ -8,6 +8,21 @@ const CREATE_ROOM_TIMEOUT = 3000;
 const MIN_ROOM_NAME_LENGTH = 3;
 const MAX_ROOM_NAME_LENGTH = 20;
 
+// Generate a UUID v4, falling back to getRandomValues on non-HTTPS origins (e.g. LAN mobile testing)
+const generateRoomId = () => {
+  if (typeof crypto?.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
+    "",
+  );
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+};
+
 const CreateRoom = () => {
   // Page title
   usePageTitle("Create Room");
@@ -48,7 +63,7 @@ const CreateRoom = () => {
     setIsCreating(true);
 
     // Create a unique room id
-    const roomId = crypto.randomUUID();
+    const roomId = generateRoomId();
     lastRoomIdRef.current = roomId;
     socket.timeout(CREATE_ROOM_TIMEOUT).emit(
       "create-room",
@@ -103,10 +118,10 @@ const CreateRoom = () => {
   }, []);
 
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-[#0b0b0b] px-6 py-20 font-mono text-[#e7c49d]">
+    <div className="min-h-[calc(100vh-72px)] bg-[#0b0b0b] px-4 py-10 sm:px-6 sm:py-20 font-mono text-[#e7c49d]">
       <div className="mx-auto w-full max-w-[610px]">
-        <div className="mb-16 text-center">
-          <h1 className="text-4xl font-black tracking-[0.18em] text-[#ffdd9d]">
+        <div className="mb-10 sm:mb-16 text-center">
+          <h1 className="text-2xl font-black tracking-[0.14em] text-[#ffdd9d] sm:text-4xl sm:tracking-[0.18em]">
             CREATE CHAMBER
           </h1>
           <p className="mx-auto mt-4 max-w-md text-sm font-bold tracking-[0.12em] text-[#c7b499]">
@@ -216,7 +231,7 @@ const CreateRoom = () => {
             <button
               type="submit"
               disabled={isCreating}
-              className="w-full cursor-pointer border border-[#ffdd9d] bg-[#ffdd9d] py-5 text-3xl font-black tracking-[0.12em] text-[#251b0f] transition-colors duration-200 hover:bg-[#e7bc76] disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full cursor-pointer border border-[#ffdd9d] bg-[#ffdd9d] py-4 text-xl font-black tracking-[0.12em] text-[#251b0f] transition-colors duration-200 hover:bg-[#e7bc76] disabled:cursor-not-allowed disabled:opacity-60 sm:py-5 sm:text-3xl"
             >
               {isCreating ? "INITIALIZING CHAMBER..." : "CREATE CHAMBER ›"}
             </button>

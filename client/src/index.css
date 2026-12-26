@@ -39,3 +39,13 @@ html, body, #root {
   background-color: #0b0b0b;
   min-height: 100%;
 }
+
+/* Prevent iOS Safari from auto-zooming when focusing Monaco or form inputs on mobile */
+@media (max-width: 767px) {
+  .monaco-editor textarea.inputarea,
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

@@ -549,7 +549,7 @@ const Profile = () => {
           </p>
         )}
 
-        <section className="border border-[#5d5549] bg-[#0e0e0e]/95 p-7">
+        <section className="border border-[#5d5549] bg-[#0e0e0e]/95 p-5 sm:p-7">
           <div className="mb-6 flex items-center justify-between">
             <h2 className="font-mono text-xs font-bold tracking-[0.17em] text-[#d9bd8f]">
               ACCOUNT DETAILS
@@ -675,7 +675,7 @@ const Profile = () => {
           </div>
         </section>
 
-        <section className="mt-7 border border-[#5d5549] bg-[#0e0e0e]/95 p-7">
+        <section className="mt-7 border border-[#5d5549] bg-[#0e0e0e]/95 p-5 sm:p-7">
           <div className="mb-6 flex items-center justify-between">
             <h2 className="font-mono text-xs font-bold tracking-[0.17em] text-[#d9bd8f]">
               GAME STATISTICS
@@ -685,22 +685,22 @@ const Profile = () => {
 
           <div className="grid grid-cols-3">
             <div>
-              <p className="mb-2 font-mono text-sm text-[#c6baa5]">Played</p>
-              <p className="font-mono text-3xl font-black text-[#ffd89a]">
+              <p className="mb-2 font-mono text-xs sm:text-sm text-[#c6baa5]">Played</p>
+              <p className="font-mono text-2xl sm:text-3xl font-black text-[#ffd89a]">
                 {matchesPlayed}
               </p>
             </div>
 
-            <div className="border-l border-[#5d5549] pl-7">
-              <p className="mb-2 font-mono text-sm text-[#c6baa5]">Won</p>
-              <p className="font-mono text-3xl font-black text-[#ffd89a]">
+            <div className="border-l border-[#5d5549] pl-3 sm:pl-7">
+              <p className="mb-2 font-mono text-xs sm:text-sm text-[#c6baa5]">Won</p>
+              <p className="font-mono text-2xl sm:text-3xl font-black text-[#ffd89a]">
                 {matchesWon}
               </p>
             </div>
 
-            <div className="border-l border-[#5d5549] pl-7">
-              <p className="mb-2 font-mono text-sm text-[#c6baa5]">Win Rate</p>
-              <p className="font-mono text-3xl font-black text-[#ffd89a]">
+            <div className="border-l border-[#5d5549] pl-3 sm:pl-7">
+              <p className="mb-2 font-mono text-xs sm:text-sm text-[#c6baa5]">Win Rate</p>
+              <p className="font-mono text-2xl sm:text-3xl font-black text-[#ffd89a]">
                 {Number.isFinite(winRate)
                   ? `${Math.round(winRate * 100)}%`
                   : "N/A"}{" "}
@@ -710,24 +710,24 @@ const Profile = () => {
 
           <div className="mt-6 grid grid-cols-3 border-t border-[#5d5549] pt-6">
             <div>
-              <p className="mb-2 font-mono text-sm text-[#c6baa5]">
+              <p className="mb-2 font-mono text-xs sm:text-sm text-[#c6baa5]">
                 Submissions
               </p>
-              <p className="font-mono text-3xl font-black text-[#ffd89a]">
+              <p className="font-mono text-2xl sm:text-3xl font-black text-[#ffd89a]">
                 {totalSubmissions}
               </p>
             </div>
 
-            <div className="border-l border-[#5d5549] pl-7">
-              <p className="mb-2 font-mono text-sm text-[#c6baa5]">Passed</p>
-              <p className="font-mono text-3xl font-black text-[#ffd89a]">
+            <div className="border-l border-[#5d5549] pl-3 sm:pl-7">
+              <p className="mb-2 font-mono text-xs sm:text-sm text-[#c6baa5]">Passed</p>
+              <p className="font-mono text-2xl sm:text-3xl font-black text-[#ffd89a]">
                 {passedSubmissions}
               </p>
             </div>
 
-            <div className="border-l border-[#5d5549] pl-7">
-              <p className="mb-2 font-mono text-sm text-[#c6baa5]">Pass Rate</p>
-              <p className="font-mono text-3xl font-black text-[#ffd89a]">
+            <div className="border-l border-[#5d5549] pl-3 sm:pl-7">
+              <p className="mb-2 font-mono text-xs sm:text-sm text-[#c6baa5]">Pass Rate</p>
+              <p className="font-mono text-2xl sm:text-3xl font-black text-[#ffd89a]">
                 {Number.isFinite(passRate)
                   ? `${Math.round(passRate * 100)}%`
                   : "N/A"}{" "}
@@ -744,7 +744,7 @@ const Profile = () => {
           </button>
         </section>
 
-        <section className="mt-7 border border-[#5d5549] bg-[#0e0e0e]/95 p-7">
+        <section className="mt-7 border border-[#5d5549] bg-[#0e0e0e]/95 p-5 sm:p-7">
           <div className="mb-6 flex items-center justify-between">
             <h2 className="font-mono text-xs font-bold tracking-[0.17em] text-[#d9bd8f]">
               MATCH HISTORY
@@ -811,7 +811,7 @@ const Profile = () => {
           onClick={() => setIsLanguageStatsOpen(false)}
         >
           <div
-            className="modal-scroll relative max-h-[80vh] w-full max-w-[640px] overflow-y-auto  overscroll-contain border border-[#5d5549] bg-[#0e0e0e] p-7 [scrollbar-color:#5d5549_#0e0e0e] [scrollbar-width:thin]"
+            className="modal-scroll relative max-h-[80vh] w-full max-w-[640px] overflow-y-auto  overscroll-contain border border-[#5d5549] bg-[#0e0e0e] p-5 sm:p-7 [scrollbar-color:#5d5549_#0e0e0e] [scrollbar-width:thin]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-6 flex items-center justify-between">
@@ -849,7 +849,7 @@ const Profile = () => {
                           : stat.language.toUpperCase()}
                       </p>
 
-                      <div className="grid grid-cols-5 gap-3 font-mono">
+                      <div className="grid grid-cols-2 gap-3 font-mono sm:grid-cols-5">
                         <div>
                           <p className="mb-1 text-xs text-[#c6baa5]">
                             Submissions
@@ -911,7 +911,7 @@ const Profile = () => {
           onClick={closeMatchHistoryModal}
         >
           <div
-            className="modal-scroll relative max-h-[80vh] w-full max-w-[560px] overflow-y-auto  overscroll-contain border border-[#5d5549] bg-[#0e0e0e] p-7 [scrollbar-color:#5d5549_#0e0e0e] [scrollbar-width:thin]"
+            className="modal-scroll relative max-h-[80vh] w-full max-w-[560px] overflow-y-auto  overscroll-contain border border-[#5d5549] bg-[#0e0e0e] p-5 sm:p-7 [scrollbar-color:#5d5549_#0e0e0e] [scrollbar-width:thin]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-6 flex items-center justify-between">
@@ -1025,7 +1025,7 @@ const renderMatchCard = (match, expandedMatchId, setExpandedMatchId) => {
       <button
         type="button"
         onClick={() => setExpandedMatchId(isExpanded ? null : match.id)}
-        className={`flex w-full cursor-pointer items-center justify-between px-5 py-4 text-left transition ${
+        className={`flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3 text-left transition sm:flex-nowrap sm:px-5 sm:py-4 ${
           match.won ? "hover:bg-green-950/50" : "hover:bg-red-950/50"
         }`}
       >
@@ -1066,7 +1066,7 @@ const renderMatchCard = (match, expandedMatchId, setExpandedMatchId) => {
       </button>
 
       {/* Match-level summary stats, always visible without needing to expand */}
-      <div className="grid grid-cols-4 gap-2 border-t border-[#5d5549]/40 bg-black/20 px-5 py-3">
+      <div className="grid grid-cols-2 gap-2 border-t border-[#5d5549]/40 bg-black/20 px-4 py-3 sm:grid-cols-4 sm:px-5">
         <div>
           <p className="mb-0.5 font-mono text-[11px] uppercase tracking-wide text-[#8a8071]">
             Rounds
@@ -1114,7 +1114,7 @@ const renderMatchCard = (match, expandedMatchId, setExpandedMatchId) => {
                 <p className="mb-3 font-mono text-xs font-bold tracking-[0.1em] text-[#ffd89a]">
                   SUBMISSION #{index + 1}
                 </p>
-                <div className="grid grid-cols-4 gap-3 font-mono">
+                <div className="grid grid-cols-2 gap-3 font-mono sm:grid-cols-4">
                   <div>
                     <p className="mb-1 text-xs text-[#c6baa5]">Language</p>
                     <p className="text-sm font-bold text-[#e8d9c0]">

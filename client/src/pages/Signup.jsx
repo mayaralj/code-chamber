@@ -138,13 +138,13 @@ const Signup = () => {
 
       <section className="relative mx-auto w-full max-w-[470px]">
         <header className="mb-6">
-          <p className="font-mono text-4xl font-black tracking-[0.1em] text-[#ffd89a]">
+          <p className="font-mono text-3xl font-black tracking-[0.1em] text-[#ffd89a] sm:text-4xl">
             CODE CHAMBER
           </p>
           <div className="mt-3 h-px w-12 bg-[#ffd89a]" />
         </header>
 
-        <div className="border border-[#5d5549] bg-[#0e0e0e]/95 px-10 py-11 shadow-[0_0_40px_rgba(0,0,0,0.35)]">
+        <div className="border border-[#5d5549] bg-[#0e0e0e]/95 px-6 py-8 sm:px-10 sm:py-11 shadow-[0_0_40px_rgba(0,0,0,0.35)]">
           <p className="mb-2 font-mono text-xs font-bold tracking-[0.22em] text-[#d9bd8f]">
             WELCOME CODER
           </p>

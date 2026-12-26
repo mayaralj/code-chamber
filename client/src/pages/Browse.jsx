@@ -150,11 +150,11 @@ const Browse = () => {
 
   // Display list of public rooms with option to click and join
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-[#0b0b0b] px-10 py-14 font-mono text-[#e7c49d] [background-image:radial-gradient(rgba(91,78,62,0)_0.7px,transparent_0.7px)]  [background-size:20px_20px]">
+    <div className="min-h-[calc(100vh-72px)] bg-[#0b0b0b] px-4 py-8 sm:px-10 sm:py-14 font-mono text-[#e7c49d] [background-image:radial-gradient(rgba(91,78,62,0)_0.7px,transparent_0.7px)]  [background-size:20px_20px]">
       <div className="mx-auto max-w-[1200px]">
         <section className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div>
-            <h1 className="text-5xl font-black tracking-tight text-[#f1eee7] md:text-7xl">
+            <h1 className="text-3xl font-black tracking-tight text-[#f1eee7] sm:text-5xl md:text-7xl">
               PUBLIC CHAMBERS
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-6 tracking-wide text-[#c7b499]">
@@ -181,7 +181,7 @@ const Browse = () => {
           </div>
         </section>
 
-        <section className="mt-14 flex flex-col gap-4 sm:flex-row">
+        <section className="mt-10 sm:mt-14 flex flex-col flex-wrap gap-3 sm:flex-row sm:gap-4">
           <label className="flex w-full items-center border border-[#4b4133] bg-[#111111] px-4 sm:max-w-[330px]">
             <span className="mr-3 text-xl text-[#9e8968]">⌕</span>
             <input
@@ -234,7 +234,7 @@ const Browse = () => {
             return (
               <article
                 key={room.code}
-                className={`border p-7 ${
+                className={`border p-5 sm:p-7 ${
                   gameStarted
                     ? "border-[#2f2c27] bg-[#151515] opacity-55"
                     : isFull
@@ -357,14 +357,14 @@ const Browse = () => {
           }}
         >
           <div
-            className="relative w-full max-w-[470px] border-[1px] border-[#ffdd9d] bg-[#0b0b0b] p-10 shadow-[0_0_25px_rgba(201,157,70,0.25)]"
+            className="relative w-full max-w-[470px] border-[1px] border-[#ffdd9d] bg-[#0b0b0b] p-6 sm:p-10 shadow-[0_0_25px_rgba(201,157,70,0.25)]"
             onClick={(e) => e.stopPropagation()}
           >
             <span className="absolute -top-3 left-6 bg-[#0b0b0b] px-2 text-[10px] font-bold tracking-[0.18em] text-[#e7c49d]">
               AUTHENTICATION_REQUIRED
             </span>
 
-            <h2 className="text-4xl font-black tracking-tight text-[#f1eee7]">
+            <h2 className="text-2xl font-black tracking-tight text-[#f1eee7] sm:text-4xl">
               ACCESS PRIVATE CHAMBER
             </h2>
 

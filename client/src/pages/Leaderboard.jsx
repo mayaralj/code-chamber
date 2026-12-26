@@ -258,9 +258,9 @@ const Leaderboard = () => {
 
   // Render
   return (
-    <main className="min-h-[calc(100vh-72px)] bg-[#0b0b0b] px-6 py-10 font-mono text-[#e7c49d]">
+    <main className="min-h-[calc(100vh-72px)] bg-[#0b0b0b] px-4 py-8 sm:px-6 sm:py-10 font-mono text-[#e7c49d]">
       <div className="mx-auto max-w-xl">
-        <h1 className="mb-8 text-center text-5xl font-bold text-[#ffdd9d] tracking-[0.12em]">
+        <h1 className="mb-6 sm:mb-8 text-center text-3xl font-bold text-[#ffdd9d] tracking-[0.12em] sm:text-5xl">
           LEADERBOARDS
         </h1>
         <p className="mb-8 text-center text-sm font-bold tracking-[0.10em] text-[#c7b499]">
@@ -386,9 +386,9 @@ const Leaderboard = () => {
             </colgroup>
             <thead>
               <tr className="border-b border-[#4b4133] text-xs uppercase tracking-wide text-[#c7b499]">
-                <th className="px-4 py-3">#</th>
-                <th className="px-4 py-3">Player</th>
-                <th className="px-4 py-3 text-center">{config.label}</th>
+                <th className="px-2.5 py-3 sm:px-4">#</th>
+                <th className="px-2.5 py-3 sm:px-4">Player</th>
+                <th className="px-2.5 py-3 text-center sm:px-4">{config.label}</th>
               </tr>
             </thead>
             <tbody>
@@ -407,8 +407,8 @@ const Leaderboard = () => {
                     key={row.username}
                     className="border-b border-[#2a2419]/60 last:border-none"
                   >
-                    <td className="px-4 py-3 text-[#e7c49d]/50">{index + 1}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-2.5 py-3 text-[#e7c49d]/50 sm:px-4">{index + 1}</td>
+                    <td className="px-2.5 py-3 sm:px-4">
                       <div className="flex flex-col overflow-hidden">
                         <span className="truncate font-bold text-[#ffd89a]">
                           {row.displayUsername ?? row.username}
@@ -418,7 +418,7 @@ const Leaderboard = () => {
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-center">
+                    <td className="px-2.5 py-3 text-center sm:px-4">
                       {config.format(row[config.field])}
                     </td>
                   </tr>

@@ -38,7 +38,7 @@ const GameStatusBar = ({ events = [], currentRound, processingResults }) => {
     EVENT_STYLES[latestEvent?.type] || {};
 
   return (
-    <div className="relative flex h-8 shrink-0 items-center justify-between border-t border-zinc-800 bg-zinc-900 px-4 text-xs">
+    <div className="relative flex h-8 shrink-0 items-center justify-between gap-2 border-t border-zinc-800 bg-zinc-900 px-2.5 text-xs sm:px-4">
       <style>{`
         @keyframes status-fade-in {
           from { opacity: 0; transform: translateY(3px); }
@@ -46,26 +46,26 @@ const GameStatusBar = ({ events = [], currentRound, processingResults }) => {
         }
       `}</style>
 
-      <div className="flex items-center gap-2 text-zinc-500">
+      <div className="flex shrink-0 items-center gap-2 text-zinc-500">
         <span className="h-1.5 w-1.5 rounded-full bg-[#ffd687]" />
         <span className="font-medium">Round {currentRound}</span>
       </div>
 
       <div
         key={events.length}
-        className="flex flex-1 items-center justify-center gap-2 [animation:status-fade-in_0.3s_ease-out]"
+        className="flex min-w-0 flex-1 items-center justify-center gap-1.5 sm:gap-2 [animation:status-fade-in_0.3s_ease-out]"
       >
         {latestEvent ? (
           <>
-            <Icon size={12} className={color} />
-            <span className="text-zinc-300">{latestEvent.message}</span>
+            <Icon size={12} className={`shrink-0 ${color}`} />
+            <span className="truncate text-zinc-300">{latestEvent.message}</span>
           </>
         ) : (
-          <span className="text-zinc-600">No updates yet</span>
+          <span className="truncate text-zinc-600">No updates yet</span>
         )}
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-4">
         {processingResults && (
           <div className="flex items-center gap-2">
             <span className="relative flex h-2 w-2">
@@ -93,7 +93,7 @@ const GameStatusBar = ({ events = [], currentRound, processingResults }) => {
                 className="fixed inset-0 z-40"
                 onClick={() => setShowHistory(false)}
               />
-              <div className="modal-scroll absolute bottom-full right-0 z-50 mb-2 flex max-h-72 w-72 flex-col gap-1 overflow-y-auto rounded-xs border border-zinc-800 bg-zinc-900 p-3 shadow-xl">
+              <div className="modal-scroll absolute bottom-full right-0 z-50 mb-2 flex max-h-72 w-72 max-w-[calc(100vw-1.5rem)] flex-col gap-1 overflow-y-auto rounded-xs border border-zinc-800 bg-zinc-900 p-3 shadow-xl">
                 <h2 className="mb-1 text-xs font-semibold uppercase tracking-wider text-zinc-400">
                   Recent Updates
                 </h2>

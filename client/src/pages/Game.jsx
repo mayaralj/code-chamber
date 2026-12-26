@@ -163,6 +163,7 @@ const GameInner = ({ code }) => {
 
   // Check with server if user is supposed to be here
   const [checkingAccess, setCheckingAccess] = useState(true);
+  const [mobileTab, setMobileTab] = useState("question");
   useEffect(() => {
     socket.emit("check-player", { code });
     socket.once("check-player-response", ({ message, valid }) => {
@@ -213,7 +214,7 @@ const GameInner = ({ code }) => {
       <div
         className={`${
           timerFinished && editorReady
-            ? "flex flex-col h-screen relative"
+            ? "flex flex-col h-dvh md:h-screen relative"
             : "hidden"
         }`}
       >
@@ -225,23 +226,54 @@ const GameInner = ({ code }) => {
           isReconnecting={isReconnecting}
           difficulty={question?.difficulty}
         />
+        {/* Mobile tab switcher (hidden on md+ desktop where split pane is shown) */}
+        <div className="grid shrink-0 grid-cols-2 border-b border-zinc-800 bg-zinc-900 md:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileTab("question")}
+            className={`cursor-pointer py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
+              mobileTab === "question"
+                ? "border-b-2 border-[#ffd687] bg-zinc-800/60 text-[#ffd687]"
+                : "text-zinc-400 hover:text-zinc-200"
+            }`}
+          >
+            Question
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab("code")}
+            className={`cursor-pointer py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
+              mobileTab === "code"
+                ? "border-b-2 border-[#ffd687] bg-zinc-800/60 text-[#ffd687]"
+                : "text-zinc-400 hover:text-zinc-200"
+            }`}
+          >
+            Code
+          </button>
+        </div>
         <div ref={splitRef} className="flex flex-1 overflow-hidden bg-zinc-950">
           <div
-            className="h-full overflow-hidden"
-            style={{ width: `${questionWidth}%` }}
+            className={`${
+              mobileTab === "question" ? "block" : "hidden"
+            } h-full w-full overflow-hidden md:block md:w-[var(--q-width)]`}
+            style={{ "--q-width": `${questionWidth}%` }}
           >
             <Question question={question} />
           </div>
 
-          {/* Drag handle between question and editor */}
+          {/* Drag handle between question and editor (desktop only) */}
           <div
             onMouseDown={handleDragStart}
-            className="group flex w-1.5 shrink-0 cursor-col-resize items-center justify-center bg-zinc-950 hover:bg-zinc-800"
+            className="group hidden w-1.5 shrink-0 cursor-col-resize items-center justify-center bg-zinc-950 hover:bg-zinc-800 md:flex"
           >
             <div className="h-10 w-0.5 rounded-full bg-zinc-800 group-hover:bg-[#dfbb96]/75" />
           </div>
 
-          <div className="h-full min-w-0 flex-1">
+          <div
+            className={`${
+              mobileTab === "code" ? "block" : "hidden"
+            } h-full min-w-0 flex-1 md:block`}
+          >
             <CodeEditor
               onChange={handleCodeChange}
               codeStatus={codeStatus}

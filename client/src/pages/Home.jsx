@@ -183,10 +183,10 @@ const Home = () => {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#0b0b0b] font-mono text-[#e7c49d]">
-      <main className="w-full px-10 pb-20 pt-16">
+      <main className="w-full px-4 pb-16 pt-10 sm:px-10 sm:pb-20 sm:pt-16">
         {/* Hero */}
         <section className="mx-auto max-w-5xl text-center">
-          <h1 className="text-6xl font-black tracking-tight text-[#ffedd1] md:text-7xl">
+          <h1 className="text-4xl font-black tracking-tight text-[#ffedd1] sm:text-6xl md:text-7xl">
             CODE CHAMBER
           </h1>
 
@@ -241,13 +241,13 @@ const Home = () => {
         {/* Global Ranking table */}
         <section className="mx-auto mt-20 max-w-5xl">
           <div className="mb-6 flex items-end justify-center">
-            <h2 className="text-3xl font-black tracking-tight text-[#ffd99d]">
+            <h2 className="text-2xl font-black tracking-tight text-[#ffd99d] sm:text-3xl">
               GLOBAL_RANKING
             </h2>
           </div>
 
           <div className="border border-[#2a251d]">
-            <div className="grid grid-cols-[70px_1fr_160px] border-b border-[#2a251d] px-5 py-3 text-xs font-bold tracking-widest text-[#8a7c63]">
+            <div className="grid grid-cols-[44px_1fr_105px] border-b border-[#2a251d] px-3 py-3 text-xs font-bold tracking-widest text-[#8a7c63] sm:grid-cols-[70px_1fr_160px] sm:px-5">
               <span>#</span>
               <span>PLAYER</span>
               <span className="text-right">MATCHES WON</span>
@@ -257,22 +257,22 @@ const Home = () => {
               return (
                 <div
                   key={player.username}
-                  className="grid grid-cols-[70px_1fr_160px] items-center border-b border-[#1c1812] px-5 py-5 last:border-b-0"
+                  className="grid grid-cols-[44px_1fr_105px] items-center border-b border-[#1c1812] px-3 py-4 last:border-b-0 sm:grid-cols-[70px_1fr_160px] sm:px-5 sm:py-5"
                 >
-                  <span className="text-xl font-black text-[#d9bd89]">
+                  <span className="text-lg font-black text-[#d9bd89] sm:text-xl">
                     {String(index + 1).padStart(2, "0")}
                   </span>
 
-                  <div className="flex flex-col">
-                    <span className="text-sm font-bold text-[#ffd89a]">
+                  <div className="flex min-w-0 flex-col pr-2">
+                    <span className="truncate text-sm font-bold text-[#ffd89a]">
                       {player.displayUsername}
                     </span>
-                    <span className="text-xs text-[#e7c49d]/50">
+                    <span className="truncate text-xs text-[#e7c49d]/50">
                       {player.username}
                     </span>
                   </div>
 
-                  <span className="text-right text-sm font-bold text-[#ffd99d]">
+                  <span className="text-right text-xs font-bold text-[#ffd99d] sm:text-sm">
                     {player.win_rate !== undefined
                       ? formatPercent(player.win_rate)
                       : `${player.matches_won ?? 0} WINS`}
@@ -305,7 +305,7 @@ const ActionCard = ({
   primary = false,
   onClick,
 }) => (
-  <article className="flex min-h-[300px] flex-col border border-[#4b4133] bg-[#111111] p-7 [background-image:radial-gradient(rgba(91,78,62,0.4)_0.7px,transparent_0.7px)] [background-size:14.1px_14.1px]">
+  <article className="flex min-h-[260px] flex-col border border-[#4b4133] bg-[#111111] p-5 sm:min-h-[300px] sm:p-7 [background-image:radial-gradient(rgba(91,78,62,0.4)_0.7px,transparent_0.7px)] [background-size:14.1px_14.1px]">
     <div className="flex items-center justify-between">
       <span className="text-2xl text-[#ffd99d]">{primary ? "⊞" : "◎"}</span>
 
@@ -314,7 +314,7 @@ const ActionCard = ({
       </span>
     </div>
 
-    <h2 className="mt-6 text-3xl font-black text-[#f1eee7]">{title}</h2>
+    <h2 className="mt-6 text-2xl font-black text-[#f1eee7] sm:text-3xl">{title}</h2>
 
     <p className="mt-3 text-sm leading-6 text-[#c7b499]">{description}</p>
 

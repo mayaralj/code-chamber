@@ -39,10 +39,10 @@ const Question = ({ question }) => {
       </div>
       <div
         ref={contentRef}
-        className="modal-scroll flex-1 select-none overflow-y-auto px-5 py-4"
+        className="modal-scroll flex-1 select-none overflow-y-auto px-4 py-3 sm:px-5 sm:py-4"
       >
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <h2 className="text-3xl font-bold text-zinc-100">
+        <div className="mb-4 sm:mb-5 flex items-center justify-between gap-3">
+          <h2 className="text-xl font-bold text-zinc-100 sm:text-3xl">
             {question?.title}
           </h2>
           {question?.difficulty && (
@@ -53,7 +53,7 @@ const Question = ({ question }) => {
             </span>
           )}
         </div>
-        <p className="whitespace-pre-wrap text-lg leading-7 text-zinc-300">
+        <p className="whitespace-pre-wrap text-base leading-7 text-zinc-300 sm:text-lg">
           {highlightWords(question?.description, [
             "example",
             "input",

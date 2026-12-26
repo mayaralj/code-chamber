@@ -4,7 +4,7 @@ import { NavLink } from "react-router";
 // Footer Component
 const Footer = () => {
   return (
-    <footer className="flex flex-wrap bg-[#06060d] justify-between items-center gap-4 border-t border-[#4b4133] px-10 py-6 text-[10px] font-bold tracking-wider text-[#a28e73]">
+    <footer className="flex flex-wrap bg-[#06060d] justify-between items-center gap-4 border-t border-[#4b4133] px-4 sm:px-10 py-6 text-[10px] font-bold tracking-wider text-[#a28e73]">
       <span>CODE_CHAMBER.V{__APP_VERSION__}</span>
 
       <div className="flex flex-wrap gap-4">

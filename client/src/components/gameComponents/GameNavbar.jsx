@@ -36,8 +36,8 @@ const GameNavbar = ({
   const isProcessing = codeStatus === "judging" || codeStatus === "processing";
 
   return (
-    <div className="relative flex w-full items-center justify-between border-b border-[#4b4133]/75 bg-zinc-900 px-7 py-2.5">
-      <div className="flex w-24 items-center gap-2 select-none pointer-events-none">
+    <div className="relative flex w-full items-center justify-between border-b border-[#4b4133]/75 bg-zinc-900 px-3 py-2 sm:px-7 sm:py-2.5">
+      <div className="flex w-auto sm:w-24 items-center gap-1.5 sm:gap-2 select-none pointer-events-none">
         <Clock
           size={14}
           className={`shrink-0 transition-colors ${
@@ -50,7 +50,7 @@ const GameNavbar = ({
         />
         <div className="flex items-baseline gap-1">
           <span
-            className={`text-xl font-bold tabular-nums transition-colors ${
+            className={`text-lg sm:text-xl font-bold tabular-nums transition-colors ${
               roundTimeLeft === 0
                 ? "text-white/80"
                 : isLowTime
@@ -66,7 +66,7 @@ const GameNavbar = ({
       {/* Submit Button Green submitted, yellow judging, red not submitted */}
       <div className="flex items-center gap-2">
         <button
-          className={`rounded-xs border px-6 py-1.5 text-sm font-semibold transition-colors ${
+          className={`rounded-xs border px-3.5 py-1.5 text-sm font-semibold transition-colors sm:px-6 ${
             isReconnecting
               ? "cursor-not-allowed border-zinc-700 bg-zinc-900 text-zinc-200/30"
               : codeStatus === "submitted"
@@ -118,7 +118,7 @@ const GameNavbar = ({
               className="fixed inset-0 z-40"
               onClick={() => setShowModal(false)}
             />
-            <div className="absolute top-full right-0 z-50 mt-2 flex w-64 flex-col gap-1 rounded-xs border border-zinc-800 bg-zinc-900 p-3 shadow-xl">
+            <div className="absolute top-full right-0 z-50 mt-2 flex w-64 max-w-[calc(100vw-1.5rem)] flex-col gap-1 rounded-xs border border-zinc-800 bg-zinc-900 p-3 shadow-xl">
               <div className="mb-1 flex items-center justify-between">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                   Players
