@@ -17,7 +17,7 @@ const pool = new Pool({
   idleTimeoutMillis: 30000,
 });
 
-// Handle pool errors (log without exiting — e.g. Neon scale-to-zero drops idle clients and pg-pool recovers automatically)
+// Handle pool errors (adjusted for neon since it auto scales to 0 and closes idle connections, so now it longer kills the entire server)
 pool.on("error", (err) => {
   console.error("Unexpected error on idle client", err);
 });
