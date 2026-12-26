@@ -1,29 +1,79 @@
-import { exec, spawn } from "child_process";
+import { exec, execFile, spawn } from "child_process";
 import { promisify } from "util";
 export const execAsync = promisify(exec);
+export const execFileAsync = promisify(execFile);
+
+export const MAX_OUTPUT_BYTES = 256 * 1024;
 
 // Helper function to execute a command with stdin input and a timeout
-export const execWithStdin = (command, args, input, timeoutMs = 5000) => {
+export const execWithStdin = (
+  command,
+  args,
+  input,
+  timeoutMs = 5000,
+  maxOutputBytes = MAX_OUTPUT_BYTES,
+) => {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args);
 
     let stdout = "";
     let stderr = "";
-    let timedOut = false;
+    let stdoutBytes = 0;
+    let stderrBytes = 0;
+    let settled = false;
 
     const timer = setTimeout(() => {
-      timedOut = true;
+      if (settled) return;
+      settled = true;
       child.kill("SIGKILL");
       reject(
         Object.assign(new Error("Execution timed out"), { type: "timeout" }),
       );
     }, timeoutMs);
 
-    child.stdout.on("data", (d) => (stdout += d));
-    child.stderr.on("data", (d) => (stderr += d));
+    const handleOutputLimit = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      child.kill("SIGKILL");
+      reject(
+        Object.assign(new Error("Output Limit Exceeded"), {
+          type: "output_limit",
+        }),
+      );
+    };
+
+    child.stdout.on("data", (chunk) => {
+      if (settled) return;
+      const chunkBytes = Buffer.isBuffer(chunk)
+        ? chunk.length
+        : Buffer.byteLength(chunk);
+      stdoutBytes += chunkBytes;
+      if (stdoutBytes > maxOutputBytes) {
+        handleOutputLimit();
+        return;
+      }
+      stdout += chunk;
+    });
+
+    child.stderr.on("data", (chunk) => {
+      if (settled) return;
+      const chunkBytes = Buffer.isBuffer(chunk)
+        ? chunk.length
+        : Buffer.byteLength(chunk);
+      stderrBytes += chunkBytes;
+      if (stderrBytes > maxOutputBytes) {
+        handleOutputLimit();
+        return;
+      }
+      stderr += chunk;
+    });
+
     child.stdin.on("error", () => {});
 
     child.on("error", (err) => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
       reject(
         Object.assign(new Error(`${err.message}`), { type: "spawn_error" }),
@@ -32,10 +82,21 @@ export const execWithStdin = (command, args, input, timeoutMs = 5000) => {
 
     child.on("close", (code) => {
       clearTimeout(timer);
-      if (timedOut) return;
+      if (settled) return;
+      settled = true;
       // Successful execution returns code 0, otherwise it's an error
       if (code === 0) {
         resolve(stdout);
+      } else if (
+        (code === 124 || code === 137 || code === 143) &&
+        !stderr.trim()
+      ) {
+        reject(
+          Object.assign(new Error("Execution timed out"), {
+            type: "timeout",
+            exitCode: code,
+          }),
+        );
       } else {
         reject(
           Object.assign(

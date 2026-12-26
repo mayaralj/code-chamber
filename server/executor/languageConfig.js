@@ -1,12 +1,12 @@
 import { buildCppArgDeclarations, buildCppArgNames } from "./cpp/cppHelpers.js";
-import { execAsync } from "./execHelper.js";
+import { execFileAsync } from "./execHelper.js";
 
 const languageConfig = {
   javascript: {
     image: "node:alpine",
     ext: "js",
     containerPath: "/tmp/solution.js",
-    run: () => `node /tmp/solution.js`,
+    run: () => `timeout -s KILL 7 node /tmp/solution.js`,
     buildCode: (userCode, fnName) => {
       const prefix = `
     const fs = require("fs");
@@ -36,7 +36,7 @@ const languageConfig = {
     image: "python:alpine",
     ext: "py",
     containerPath: "/tmp/solution.py",
-    run: () => `python /tmp/solution.py`,
+    run: () => `timeout -s KILL 7 python /tmp/solution.py`,
     buildCode: (userCode, fnName) => {
       const prefix = `
 import sys, json
@@ -72,11 +72,28 @@ print(json.dumps({ "output": output, "error": error, "execTime": exec_time }))
     ext: "cpp",
     containerPath: "/tmp/solution.cpp",
     compile: (containerName) =>
-      execAsync(
-        `docker exec ${containerName} sh -c "g++ -std=c++17 -fuse-ld=lld -I/usr/include /tmp/solution.cpp -o /sandbox/a.out"`,
-        { timeout: 30000 },
+      execFileAsync(
+        "docker",
+        [
+          "exec",
+          containerName,
+          "timeout",
+          "-s",
+          "KILL",
+          "15",
+          "g++",
+          "-std=c++17",
+          "-fuse-ld=lld",
+          "-fmax-errors=5",
+          "-ftemplate-depth=64",
+          "-I/usr/include",
+          "/tmp/solution.cpp",
+          "-o",
+          "/sandbox/a.out",
+        ],
+        { timeout: 20000, maxBuffer: 256 * 1024 },
       ),
-    run: () => `/sandbox/a.out`,
+    run: () => `timeout -s KILL 7 /sandbox/a.out`,
     buildCode: (userCode, fnName, paramTypes) => {
       const argDecls = buildCppArgDeclarations(paramTypes);
       const argNames = buildCppArgNames(paramTypes);

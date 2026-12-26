@@ -1,9 +1,17 @@
 // Imports
 import languageConfig from "./languageConfig.js";
-import { execAsync } from "./execHelper.js";
+import { execFileAsync } from "./execHelper.js";
 
 // CONFIG
-const POOL_LABEL = process.env.POOL_LABEL || "code-chamber";
+const rawPoolLabel = process.env.POOL_LABEL || "code-chamber";
+const POOL_LABEL = /^[a-zA-Z0-9._-]+$/.test(rawPoolLabel)
+  ? rawPoolLabel
+  : "code-chamber";
+if (POOL_LABEL !== rawPoolLabel) {
+  console.warn(
+    `Invalid POOL_LABEL "${rawPoolLabel}", falling back to "${POOL_LABEL}"`,
+  );
+}
 console.log(`Using pool label: ${POOL_LABEL}`);
 const MAX_RETRIES = 3;
 const RETRY_DELAY_MS = 1000;
@@ -36,14 +44,39 @@ let started = false;
 // Helper to create a single container (one attempt)
 const createContainer = async (language, timeout = 30000) => {
   const config = languageConfig[language];
-  const { stdout: id } = await execAsync(
-    `docker run -d --label pool=${POOL_LABEL} --network none \
-  --memory 256m --memory-swap 256m --cpus 0.5 --pids-limit 64 \
-  --cap-drop ALL --security-opt no-new-privileges \
-  --read-only \
-  --tmpfs /tmp:rw,noexec,nosuid \
-  --tmpfs /sandbox:rw,exec,nosuid \
-  ${config.image} tail -f /dev/null`,
+  const { stdout: id } = await execFileAsync(
+    "docker",
+    [
+      "run",
+      "-d",
+      "--label",
+      `pool=${POOL_LABEL}`,
+      "--user",
+      "65534:65534",
+      "--network",
+      "none",
+      "--memory",
+      "256m",
+      "--memory-swap",
+      "256m",
+      "--cpus",
+      "0.5",
+      "--pids-limit",
+      "64",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--read-only",
+      "--tmpfs",
+      "/tmp:rw,noexec,nosuid,size=16m,mode=1777",
+      "--tmpfs",
+      "/sandbox:rw,exec,nosuid,size=16m,mode=1777",
+      config.image,
+      "tail",
+      "-f",
+      "/dev/null",
+    ],
     { timeout },
   );
   const containerId = id.trim();
@@ -89,7 +122,9 @@ export const removeContainer = async (
   try {
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
-        await execAsync(`docker rm -f ${containerId}`, { timeout: 10000 });
+        await execFileAsync("docker", ["rm", "-f", containerId], {
+          timeout: 10000,
+        });
         return;
       } catch (error) {
         console.error(
@@ -113,7 +148,7 @@ export const removeContainer = async (
 // Helper to check container
 const checkContainer = async (containerId) => {
   try {
-    const { stdout } = await execAsync(`docker inspect ${containerId}`, {
+    const { stdout } = await execFileAsync("docker", ["inspect", containerId], {
       timeout: 5000,
     });
     const info = JSON.parse(stdout);
@@ -220,8 +255,9 @@ export const getContainer = async (language) => {
 // Clean old pool helper
 const cleanOldPool = async () => {
   try {
-    const { stdout } = await execAsync(
-      `docker ps -a --filter "label=pool=${POOL_LABEL}" -q`,
+    const { stdout } = await execFileAsync(
+      "docker",
+      ["ps", "-a", "--filter", `label=pool=${POOL_LABEL}`, "-q"],
       { timeout: 10000 },
     );
     const ids = stdout.trim().split("\n").filter(Boolean);
@@ -231,7 +267,7 @@ const cleanOldPool = async () => {
     }
     await Promise.all(
       ids.map((id) =>
-        execAsync(`docker rm -f ${id}`, {
+        execFileAsync("docker", ["rm", "-f", id], {
           timeout: 30000,
         }).catch(() => {}),
       ),
@@ -245,8 +281,9 @@ const cleanOldPool = async () => {
 // Periodic cleanup of orphaned containers that are still running but not in our knownContainers set
 const sweepOrphanedContainers = async () => {
   try {
-    const { stdout } = await execAsync(
-      `docker ps -a --filter "label=pool=${POOL_LABEL}" -q --no-trunc`,
+    const { stdout } = await execFileAsync(
+      "docker",
+      ["ps", "-a", "--filter", `label=pool=${POOL_LABEL}`, "-q", "--no-trunc"],
       { timeout: 10000 },
     );
     const ids = stdout.trim().split("\n").filter(Boolean);
@@ -262,8 +299,9 @@ const sweepOrphanedContainers = async () => {
     );
     await Promise.all(
       orphans.map((id) =>
-        execAsync(`docker rm -f ${id}`, { timeout: 30000 }).catch((error) =>
-          console.error(`Sweep failed to remove orphan ${id}:`, error),
+        execFileAsync("docker", ["rm", "-f", id], { timeout: 30000 }).catch(
+          (error) =>
+            console.error(`Sweep failed to remove orphan ${id}:`, error),
         ),
       ),
     );
