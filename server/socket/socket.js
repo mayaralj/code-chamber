@@ -8,6 +8,11 @@ import {
   getGuestUsername,
   scheduleGuestUsernameDeletion,
 } from "../utils/guest.js";
+import {
+  trackConnection,
+  releaseConnection,
+  clearSocketRateLimit,
+} from "./socketRateLimiter.js";
 
 // Track total socket connections
 export let totalConnections = 0;
@@ -15,6 +20,11 @@ export let totalConnections = 0;
 // Initialize socket.io with all socket event handlers
 const initSocket = (io) => {
   io.use(async (socket, next) => {
+    const { allowed } = trackConnection(socket);
+    if (!allowed) {
+      return next(new Error("Too many connections"));
+    }
+
     // Authenticate user session and attach user data to socket
     try {
       const headers = fromNodeHeaders(socket.handshake.headers);
@@ -39,6 +49,7 @@ const initSocket = (io) => {
       }
       next();
     } catch (error) {
+      releaseConnection(socket);
       next(error);
     }
   });
@@ -62,8 +73,11 @@ const initSocket = (io) => {
 
     // Handle disconnection
     socket.on("disconnect", () => {
+      releaseConnection(socket);
+      clearSocketRateLimit(socket);
+
       // Remove guest username from set if guest after one minute of disconnection (to allow for quick reconnections)
-      if (socket.data.isGuest) {
+      if (socket.data?.isGuest) {
         scheduleGuestUsernameDeletion(socket.data.id);
       }
 
