@@ -3,6 +3,9 @@ import { randomUUID } from "node:crypto";
 
 // Config
 const SUFFIX_LENGTH = 4;
+const MAX_SUFFIX_ATTEMPTS = 50;
+const GUEST_ID_REGEX =
+  /^guest-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 let guestIdToUsername = new Map();
 let usernameToGuestId = new Map();
 let deleteGuestUsernameTimeouts = new Map();
@@ -20,12 +23,15 @@ const generateGuestSuffix = () => {
 
 // Helper to get guest id
 export const getGuestId = (socket) => {
-  // Reuse guest id from client if it exists
-  const providedGuestId = socket.handshake.auth?.guestId;
-  const guestId = providedGuestId?.startsWith("guest-")
-    ? providedGuestId
-    : `guest-${randomUUID()}`;
-  return guestId;
+  // Reuse guest id from client if it matches strict guest-<uuid> format
+  const providedGuestId = socket?.handshake?.auth?.guestId;
+  if (
+    typeof providedGuestId === "string" &&
+    GUEST_ID_REGEX.test(providedGuestId)
+  ) {
+    return providedGuestId;
+  }
+  return `guest-${randomUUID()}`;
 };
 
 // Helper to cancel guest username timeout
@@ -50,10 +56,18 @@ export const getGuestUsername = (guestId) => {
   }
   // Generate new
   if (!guestUsername) {
-    guestUsername = `Guest-${generateGuestSuffix()}`;
-    while (usernameToGuestId.has(guestUsername.toLowerCase())) {
-      guestUsername = `Guest-${generateGuestSuffix()}`;
+    let candidate = null;
+    for (let attempt = 0; attempt < MAX_SUFFIX_ATTEMPTS; attempt++) {
+      const nextCandidate = `Guest-${generateGuestSuffix()}`;
+      if (!usernameToGuestId.has(nextCandidate.toLowerCase())) {
+        candidate = nextCandidate;
+        break;
+      }
     }
+    if (!candidate) {
+      candidate = `Guest-${randomUUID().slice(0, 8)}`;
+    }
+    guestUsername = candidate;
   } else {
     // Make the first letter uppercase for display name
     guestUsername =
@@ -69,9 +83,13 @@ export const getGuestUsername = (guestId) => {
 
 // Helper to remove guest username after timeout
 export const scheduleGuestUsernameDeletion = (guestId) => {
+  cancelGuestUsernameTimeout(guestId);
   const deleteGuestUsernameTimeout = setTimeout(() => {
+    const username = guestIdToUsername.get(guestId);
     guestIdToUsername.delete(guestId);
-    usernameToGuestId.delete(guestIdToUsername.get(guestId));
+    if (username && usernameToGuestId.get(username) === guestId) {
+      usernameToGuestId.delete(username);
+    }
     deleteGuestUsernameTimeouts.delete(guestId);
   }, GUEST_USERNAME_REMOVE_TIMEOUT);
   deleteGuestUsernameTimeouts.set(guestId, deleteGuestUsernameTimeout);
