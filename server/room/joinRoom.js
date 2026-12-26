@@ -11,7 +11,7 @@ import { CODE_LENGTH } from "./createRoom.js";
 // Join room method
 const joinRoom = (io, socket, code) => {
   // Get username from socket data
-  const username = socket.data.username;
+  const username = socket.data?.username;
   if (!username) {
     socket.emit("room-join-error", {
       message: "Username is Required to Join a Room",
@@ -19,8 +19,8 @@ const joinRoom = (io, socket, code) => {
     return;
   }
 
-  // Check code length
-  if (code.length < CODE_LENGTH) {
+  // Check code type and length
+  if (typeof code !== "string" || code.length < CODE_LENGTH) {
     socket.emit("room-join-error", {
       message: `Room code must be ${CODE_LENGTH} characters long`,
     });

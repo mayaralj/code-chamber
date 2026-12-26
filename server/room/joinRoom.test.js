@@ -101,6 +101,33 @@ describe("joinRoom validation", () => {
     });
   });
 
+  it.each([null, undefined, 123456, {}, ["ABCDEF"]])(
+    "rejects non-string room code (%s) without throwing",
+    (badCode) => {
+      const io = makeIo();
+      const socket = makeSocket();
+
+      expect(() => joinRoom(io, socket, badCode)).not.toThrow();
+      expect(socket.emit).toHaveBeenCalledWith("room-join-error", {
+        message: `Room code must be ${CODE_LENGTH} characters long`,
+      });
+    },
+  );
+
+  it.each(["__proto__", "constructor", "toString"])(
+    "does not match Object.prototype keys (%s) as rooms",
+    (protoKey) => {
+      const io = makeIo();
+      const socket = makeSocket();
+
+      joinRoom(io, socket, protoKey);
+
+      expect(socket.emit).toHaveBeenCalledWith("room-join-error", {
+        message: "Room not found",
+      });
+    },
+  );
+
   it("rejects when room does not exist", () => {
     const io = makeIo();
     const socket = makeSocket();

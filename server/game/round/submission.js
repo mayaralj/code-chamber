@@ -7,6 +7,7 @@ import { queueLiveStats } from "../../liveStats/precomputeLiveStats.js";
 
 // Config
 const availableLanguages = ["javascript", "python", "cpp"];
+export const MAX_CODE_LENGTH = 64 * 1024; // 64 KB
 
 // Helper to notify players of code judging
 export const notifyJudging = (io, socketId, room, code) => {
@@ -167,9 +168,21 @@ export const processSubmission = async (
   }
 
   // Check if language is valid for this question
-  if (!availableLanguages.includes(language)) {
+  if (typeof language !== "string" || !availableLanguages.includes(language)) {
     io.to(player.socketId).emit("submit-code-error", {
       message: "Invalid language",
+    });
+    return;
+  }
+
+  // Validate codeInput type and max length when provided
+  if (
+    codeInput !== undefined &&
+    codeInput !== null &&
+    (typeof codeInput !== "string" || codeInput.length > MAX_CODE_LENGTH)
+  ) {
+    io.to(player.socketId).emit("submit-code-error", {
+      message: "Code submission is invalid or exceeds maximum length",
     });
     return;
   }
@@ -289,8 +302,8 @@ const getPlayerCode = (
       pendingCodeRequests.delete(player.userId);
       resolve({
         player,
-        codeInput: response.codeInput,
-        language: response.language,
+        codeInput: response?.codeInput,
+        language: response?.language,
       });
     });
   });
@@ -341,8 +354,38 @@ export const getPlayerCodeAll = async (
 
 // Helper to handle code submission (only from manual submission)
 export const handleSubmitCode = async (io, socket, submitData) => {
+  if (
+    !submitData ||
+    typeof submitData !== "object" ||
+    Array.isArray(submitData)
+  ) {
+    socket.emit("submit-code-error", { message: "Invalid submission data" });
+    return;
+  }
+
   // Destructure submit data
   const { code, codeInput, language, timeSubmitted } = submitData;
+
+  if (typeof code !== "string") {
+    socket.emit("submit-code-error", { message: "Invalid room code" });
+    return;
+  }
+
+  if (typeof language !== "string") {
+    socket.emit("submit-code-error", { message: "Invalid language" });
+    return;
+  }
+
+  if (
+    codeInput !== undefined &&
+    codeInput !== null &&
+    (typeof codeInput !== "string" || codeInput.length > MAX_CODE_LENGTH)
+  ) {
+    socket.emit("submit-code-error", {
+      message: "Code submission is invalid or exceeds maximum length",
+    });
+    return;
+  }
 
   // Check if room is valid
   const room = rooms[code];

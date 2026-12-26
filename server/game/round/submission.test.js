@@ -23,6 +23,7 @@ import {
   processSubmission,
   handleSubmitCode,
   forceSubmitAll,
+  MAX_CODE_LENGTH,
 } from "./submission.js";
 
 describe("forceSubmitAll", () => {
@@ -226,6 +227,32 @@ describe("processSubmission", () => {
     });
   });
 
+  it("rejects oversized or non-string codeInput in processSubmission", async () => {
+    const player = makePlayer();
+    rooms["ROOM1"] = makeRoom(player);
+    const io = makeIo();
+
+    await processSubmission(
+      io,
+      "ROOM1",
+      player,
+      "x".repeat(MAX_CODE_LENGTH + 1),
+      "javascript",
+      1,
+    );
+    expect(runCode).not.toHaveBeenCalled();
+    expect(io._emit).toHaveBeenCalledWith("submit-code-error", {
+      message: "Code submission is invalid or exceeds maximum length",
+    });
+
+    io._emit.mockClear();
+    await processSubmission(io, "ROOM1", player, 12345, "javascript", 1);
+    expect(runCode).not.toHaveBeenCalled();
+    expect(io._emit).toHaveBeenCalledWith("submit-code-error", {
+      message: "Code submission is invalid or exceeds maximum length",
+    });
+  });
+
   it("uses createDummyResult and skips runCode when codeInput is falsy", async () => {
     const player = makePlayer();
     rooms["ROOM1"] = makeRoom(player);
@@ -345,6 +372,75 @@ describe("handleSubmitCode", () => {
     expect(socket.emit).toHaveBeenCalledWith("submit-code-error", {
       message: "Room not found",
     });
+  });
+
+  it.each([null, undefined, "string", 123, []])(
+    "emits error for invalid submitData payload (%s)",
+    async (badPayload) => {
+      const io = makeIo();
+      const socket = makeSocket();
+      await handleSubmitCode(io, socket, badPayload);
+      expect(socket.emit).toHaveBeenCalledWith("submit-code-error", {
+        message: "Invalid submission data",
+      });
+      expect(runCode).not.toHaveBeenCalled();
+    },
+  );
+
+  it("emits error when code or language is not a string", async () => {
+    const io = makeIo();
+    const socket = makeSocket();
+
+    await handleSubmitCode(io, socket, {
+      code: 123,
+      codeInput: "code",
+      language: "javascript",
+      timeSubmitted: Date.now(),
+    });
+    expect(socket.emit).toHaveBeenCalledWith("submit-code-error", {
+      message: "Invalid room code",
+    });
+
+    socket.emit.mockClear();
+    await handleSubmitCode(io, socket, {
+      code: "ROOM1",
+      codeInput: "code",
+      language: null,
+      timeSubmitted: Date.now(),
+    });
+    expect(socket.emit).toHaveBeenCalledWith("submit-code-error", {
+      message: "Invalid language",
+    });
+  });
+
+  it("emits error when codeInput exceeds MAX_CODE_LENGTH or is not a string", async () => {
+    const player = makePlayer();
+    rooms["ROOM1"] = makeRoom(player);
+    const io = makeIo();
+    const socket = makeSocket();
+
+    await handleSubmitCode(io, socket, {
+      code: "ROOM1",
+      codeInput: "a".repeat(MAX_CODE_LENGTH + 1),
+      language: "javascript",
+      timeSubmitted: Date.now(),
+    });
+    expect(socket.emit).toHaveBeenCalledWith("submit-code-error", {
+      message: "Code submission is invalid or exceeds maximum length",
+    });
+    expect(runCode).not.toHaveBeenCalled();
+
+    socket.emit.mockClear();
+    await handleSubmitCode(io, socket, {
+      code: "ROOM1",
+      codeInput: { malicious: true },
+      language: "javascript",
+      timeSubmitted: Date.now(),
+    });
+    expect(socket.emit).toHaveBeenCalledWith("submit-code-error", {
+      message: "Code submission is invalid or exceeds maximum length",
+    });
+    expect(runCode).not.toHaveBeenCalled();
   });
 
   it("returns silently when player not found in room", async () => {

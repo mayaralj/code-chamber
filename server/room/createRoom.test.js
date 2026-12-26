@@ -34,7 +34,11 @@ import {
   playersInRooms,
   currentRoomNames,
 } from "../globals.js";
-import createRoom from "./createRoom.js";
+import createRoom, {
+  MAX_ACTIVE_ROOMS,
+  MIN_PLAYERS,
+  MAX_PLAYERS,
+} from "./createRoom.js";
 
 // Mock helpers
 const makeSocket = (overrides = {}) => ({
@@ -226,8 +230,124 @@ describe("createRoom validation", () => {
     expect(callback).toHaveBeenCalledWith({
       error: "Invalid difficulty level",
     });
-    // Room name should not remain reserved after a later validation failure
-    expect(currentRoomNames.has(validRoomData.roomName)).toBe(true); // known: added before difficulty check
+    // Room name and isCreatingRoom flag must NOT leak after a validation failure
+    expect(currentRoomNames.has(validRoomData.roomName)).toBe(false);
+    expect(socket.isCreatingRoom).toBe(false);
+  });
+
+  it("handles missing or non-function callback without throwing", async () => {
+    const socket = makeSocket();
+    const io = makeIo();
+
+    await expect(
+      createRoom(io, socket, validRoomData, undefined),
+    ).resolves.toBeUndefined();
+    await expect(
+      createRoom(io, socket, null, "not-a-function"),
+    ).resolves.toBeUndefined();
+  });
+
+  it.each([null, undefined, "string", 123, []])(
+    "rejects non-plain-object roomData (%s)",
+    async (badPayload) => {
+      const socket = makeSocket();
+      const io = makeIo();
+      const callback = makeCallback();
+
+      await createRoom(io, socket, badPayload, callback);
+
+      expect(callback).toHaveBeenCalledWith({ error: "Invalid room data" });
+    },
+  );
+
+  it("rejects non-string or overlong roomId", async () => {
+    const socket = makeSocket();
+    const io = makeIo();
+    const callback = makeCallback();
+
+    await createRoom(io, socket, { ...validRoomData, roomId: 12345 }, callback);
+    expect(callback).toHaveBeenCalledWith({ error: "Invalid room ID" });
+
+    callback.mockClear();
+    await createRoom(
+      io,
+      socket,
+      { ...validRoomData, roomId: "a".repeat(65) },
+      callback,
+    );
+    expect(callback).toHaveBeenCalledWith({ error: "Invalid room ID" });
+  });
+
+  it("rejects non-string roomName, non-string difficulty, and non-boolean isPublic", async () => {
+    const socket = makeSocket();
+    const io = makeIo();
+    const callback = makeCallback();
+
+    await createRoom(
+      io,
+      socket,
+      { ...validRoomData, roomName: 12345 },
+      callback,
+    );
+    expect(callback).toHaveBeenCalledWith({ error: "Invalid room name" });
+
+    callback.mockClear();
+    await createRoom(
+      io,
+      socket,
+      { ...validRoomData, difficulty: 99 },
+      callback,
+    );
+    expect(callback).toHaveBeenCalledWith({
+      error: "Invalid difficulty level",
+    });
+
+    callback.mockClear();
+    await createRoom(
+      io,
+      socket,
+      { ...validRoomData, isPublic: "true" },
+      callback,
+    );
+    expect(callback).toHaveBeenCalledWith({
+      error: "Invalid room visibility",
+    });
+  });
+
+  it.each([1, 0, -2, 2.5, "4", MAX_PLAYERS + 1])(
+    "rejects out-of-range or non-integer maxPlayers (%s)",
+    async (badMax) => {
+      const socket = makeSocket();
+      const io = makeIo();
+      const callback = makeCallback();
+
+      await createRoom(
+        io,
+        socket,
+        { ...validRoomData, maxPlayers: badMax },
+        callback,
+      );
+
+      expect(callback).toHaveBeenCalledWith({
+        error: `Max players must be an integer between ${MIN_PLAYERS} and ${MAX_PLAYERS}`,
+      });
+    },
+  );
+
+  it("rejects when active room cap is reached", async () => {
+    const socket = makeSocket();
+    const io = makeIo();
+    const callback = makeCallback();
+
+    for (let i = 0; i < MAX_ACTIVE_ROOMS; i++) {
+      rooms[`R${String(i).padStart(5, "0")}`] = { code: `R${i}` };
+    }
+
+    await createRoom(io, socket, validRoomData, callback);
+
+    expect(callback).toHaveBeenCalledWith({
+      error: "Server room limit reached. Please try again later.",
+    });
   });
 });
 
