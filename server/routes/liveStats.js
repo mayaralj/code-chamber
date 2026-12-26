@@ -5,10 +5,22 @@ import { totalConnections } from "../socket/socket.js";
 
 // Config
 const SEND_INTERVAL_MS = 30 * 1000;
+const MAX_SSE_CLIENTS = 500;
+const MAX_SSE_PER_IP = 5;
 
-// Set of connected clients' response objects
+// Set of connected client entries ({ res, cleanup }) and per-IP connection counts
 const connectedClients = new Set();
+const clientsByIp = new Map();
 let broadcastTimer = null;
+
+// Extract client IP (Cloudflare header with fallback to req.ip)
+const getClientIp = (req) => {
+  const cfIp = req.headers["cf-connecting-ip"];
+  if (typeof cfIp === "string" && cfIp.trim()) {
+    return cfIp.trim();
+  }
+  return req.ip || "127.0.0.1";
+};
 
 // Helper to write an SSE payload to a single client
 const sendToClient = (res, data) => {
@@ -23,22 +35,13 @@ const getLiveStatsSnapshot = () => ({
 // Helper to write the current liveStats snapshot to every connected client
 const broadcastLiveStats = () => {
   const payload = getLiveStatsSnapshot();
-  for (const res of connectedClients) {
+  for (const client of [...connectedClients]) {
     // Send to clients on a try catch but handle any errors incase
     try {
-      sendToClient(res, payload);
+      sendToClient(client.res, payload);
     } catch (error) {
       console.error("Error sending to client:", error);
-      connectedClients.delete(res);
-
-      // res.end() can error if client already disconnected
-      if (!res.writableEnded) {
-        try {
-          res.end();
-        } catch {
-          // already closed, nothing to clean up
-        }
-      }
+      client.cleanup();
     }
   }
 };
@@ -60,6 +63,59 @@ const liveStatsRouter = () => {
   const router = express.Router();
 
   router.get("/", (req, res) => {
+    const clientIp = getClientIp(req);
+    const currentIpCount = clientsByIp.get(clientIp) || 0;
+
+    if (currentIpCount >= MAX_SSE_PER_IP) {
+      return res.status(429).json({
+        error: "Too many concurrent live stats connections from this IP",
+      });
+    }
+
+    if (connectedClients.size >= MAX_SSE_CLIENTS) {
+      return res.status(503).json({
+        error: "Live stats connection limit reached",
+      });
+    }
+
+    let cleanedUp = false;
+    const cleanup = () => {
+      if (cleanedUp) return;
+      cleanedUp = true;
+
+      connectedClients.delete(client);
+
+      const remaining = (clientsByIp.get(clientIp) || 1) - 1;
+      if (remaining <= 0) {
+        clientsByIp.delete(clientIp);
+      } else {
+        clientsByIp.set(clientIp, remaining);
+      }
+
+      // res.end() can error if client already disconnected
+      if (!res.writableEnded) {
+        try {
+          res.end();
+        } catch {
+          // already closed, nothing to clean up
+        }
+      }
+
+      // No point running the interval with nobody listening
+      if (connectedClients.size === 0) {
+        stopBroadcasting();
+      }
+    };
+
+    const client = { res, cleanup };
+
+    // Register this client and track per-IP count
+    connectedClients.add(client);
+    clientsByIp.set(clientIp, currentIpCount + 1);
+
+    // Clean up when this client disconnects
+    req.on("close", cleanup);
+
     res.writeHead(200, {
       "Cache-Control": "no-cache",
       "Content-Type": "text/event-stream",
@@ -68,22 +124,17 @@ const liveStatsRouter = () => {
     res.flushHeaders();
 
     // Send an immediate snapshot so the client doesn't wait for the next tick
-    sendToClient(res, getLiveStatsSnapshot());
+    try {
+      sendToClient(res, getLiveStatsSnapshot());
+    } catch (error) {
+      console.error("Error sending to client:", error);
+      cleanup();
+      return;
+    }
 
-    // Register this client and make sure the shared interval is running
-    connectedClients.add(res);
-    startBroadcasting();
-
-    // Clean up when this client disconnects
-    req.on("close", () => {
-      connectedClients.delete(res);
-      res.end();
-
-      // No point running the interval with nobody listening
-      if (connectedClients.size === 0) {
-        stopBroadcasting();
-      }
-    });
+    if (!cleanedUp) {
+      startBroadcasting();
+    }
   });
 
   return router;

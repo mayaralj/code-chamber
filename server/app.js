@@ -26,11 +26,28 @@ export const createApp = () => {
   // Create express app
   const app = express();
 
+  // Hide Express fingerprint
+  app.disable("x-powered-by");
+
   // Set up proxy
   app.set("trust proxy", 1);
 
-  // cors
-  app.use(cors({ origin: process.env.FRONTEND_URL, credentials: true }));
+  // Security headers
+  app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader(
+      "Permissions-Policy",
+      "camera=(), microphone=(), geolocation=()",
+    );
+    next();
+  });
+
+  // cors (fail closed if FRONTEND_URL is not set)
+  app.use(
+    cors({ origin: process.env.FRONTEND_URL || false, credentials: true }),
+  );
 
   // Use the globally applied rate limiter
   app.use(globalLimiter);
@@ -53,8 +70,8 @@ export const createApp = () => {
   });
   app.all("/api/auth/*splat", toNodeHandler(auth));
 
-  // express json middleware
-  app.use(express.json());
+  // express json middleware with body size limit
+  app.use(express.json({ limit: "16kb" }));
 
   // Rest of the API routes with their respective rate limiters
   app.use("/api/profile", profileLimiter, profileRouter());

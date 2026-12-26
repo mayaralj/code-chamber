@@ -9,14 +9,32 @@ import { startLeaderboardCompute } from "./leaderboard/precomputeLeaderboard.js"
 import { startLiveStatsCompute } from "./liveStats/precomputeLiveStats.js";
 import { startRoomsCleanup } from "./room/roomsCleanup.js";
 
-// Port
+// Host and Port
 const PORT = process.env.PORT || 5000;
+const HOST = process.env.HOST || "127.0.0.1";
+
+// Required environment variables
+const REQUIRED_ENV_VARS = ["FRONTEND_URL", "BETTER_AUTH_SECRET", "DB_URL"];
+
+const validateEnv = () => {
+  const missing = REQUIRED_ENV_VARS.filter(
+    (name) => !process.env[name] || !process.env[name].trim(),
+  );
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing required environment variable(s): ${missing.join(", ")}`,
+    );
+  }
+};
 
 // Server startup function
 const serverStartup = async () => {
   try {
     // Log server startup
     console.log("---- STARTING SERVER ----");
+
+    // Fail fast if required environment variables are missing
+    validateEnv();
 
     // Start the container pool
     await startPool();
@@ -41,8 +59,8 @@ const serverStartup = async () => {
     initSocket(io);
 
     // Start the server
-    server.listen(PORT, () => {
-      console.log(`---- SERVER STARTED ON PORT ${PORT} ----`);
+    server.listen(PORT, HOST, () => {
+      console.log(`---- SERVER STARTED ON ${HOST}:${PORT} ----`);
     });
 
     // Register shutdown signals
