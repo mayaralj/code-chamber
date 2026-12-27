@@ -1,0 +1,5 @@
+node_modules
+.env
+.env.*
+**/*.test.js
+**/.DS_Store
