@@ -116,10 +116,22 @@ const runCode = async (language, userCode, functionName, testCases) => {
           offset,
         );
         console.log(`Cleaned error message:`, cleanMessage, errorLine);
+        const testCasesResults = testCases.map(({ input, expected }, index) => ({
+          index,
+          input,
+          expected,
+          output: null,
+          execTime: undefined,
+          passed: false,
+          error: cleanMessage,
+          errorLine,
+        }));
         return {
+          testCasesResults,
           languageUsed: language,
           passed: false,
           testCasesPassed: 0,
+          executionTime: null,
           error: cleanMessage,
           errorLine: errorLine,
         };

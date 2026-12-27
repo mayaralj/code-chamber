@@ -82,7 +82,7 @@ export const trackSubmission = async (player, result, roomId, roundNumber) => {
 
   if (
     !Number.isFinite(testCasesPassed) ||
-    !Number.isFinite(executionTime) ||
+    (executionTime != null && !Number.isFinite(executionTime)) ||
     !Number.isFinite(submitTime) ||
     typeof passed !== "boolean" ||
     typeof languageUsed !== "string" ||
@@ -109,7 +109,7 @@ export const trackSubmission = async (player, result, roomId, roundNumber) => {
         languageUsed,
         difficulty,
         passed,
-        executionTime,
+        executionTime ?? null,
         submitTime,
         numOfTestCases,
         testCasesPassed,

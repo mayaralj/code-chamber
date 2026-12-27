@@ -162,6 +162,21 @@ describe("trackSubmission", () => {
     expect(db.query).not.toHaveBeenCalled();
   });
 
+  it("inserts submission with null execution_time on compile failure", async () => {
+    db.query.mockResolvedValue({ rows: [{ id: 43 }] });
+    const id = await trackSubmission(
+      { userId: "u1", username: "alice" },
+      { ...validResult, passed: false, testCasesPassed: 0, executionTime: null },
+      "room1",
+      1,
+    );
+    expect(id).toBe(43);
+    expect(db.query).toHaveBeenCalledWith(
+      expect.stringContaining("INSERT INTO submissions"),
+      ["u1", "room1", 1, "javascript", "easy", false, null, 5, 3, 0],
+    );
+  });
+
   it("inserts submission when everything is valid", async () => {
     db.query.mockResolvedValue({ rows: [{ id: 42 }] });
     const id = await trackSubmission(
