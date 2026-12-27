@@ -9,47 +9,68 @@ import db from "../../db.js";
 // CONFIG
 export const RESULTS_TIMER = 10 * 1000;
 export const GAME_OVER_TIMER = 10 * 1000;
+const DEFAULT_ROUND_DURATION_SEC = 300;
+const MAX_EXEC_ADJUSTMENT = 10;
 
 // Helper to calculate score based on results
-export const calculateScore = (result, averageExecutionTime) => {
-  let { passed, testCasesPassed, executionTime, submitTime } = result;
+export const calculateScore = (
+  result,
+  averageExecutionTime,
+  roundDurationSec = DEFAULT_ROUND_DURATION_SEC,
+) => {
+  const { passed, testCasesPassed, executionTime, submitTime } = result;
 
-  // Ratio of test cases passed
-  const testCaseRatio = testCasesPassed / result.numOfTestCases;
+  // Guard against division by zero if numOfTestCases is missing or 0
+  const testCaseRatio =
+    result.numOfTestCases > 0 ? testCasesPassed / result.numOfTestCases : 0;
 
-  // Track score
-  let score = 0;
+  // Normalize submitTime as a fraction of the round duration (0 = instant, 1 = end of round)
+  const safeDuration =
+    roundDurationSec > 0 ? roundDurationSec : DEFAULT_ROUND_DURATION_SEC;
+  const safeSubmitTime = Number.isFinite(submitTime) ? submitTime : 0;
+  const timeFraction = Math.min(1, Math.max(0, safeSubmitTime / safeDuration));
 
-  // Score is based on test cases passed, execution time, and submission time
-  score += passed ? 60 : 0;
-  score += testCaseRatio * 50;
-  // If execution time is less than average, give bonus points
-  // Ensure execution time exists (if code execution errored, it will not exist)
-  if (averageExecutionTime && executionTime) {
-    score += (averageExecutionTime - executionTime) * 5;
+  // Base correctness score: up to 50 for test case ratio + 30 bonus for passing all test cases (80 total)
+  let score = testCaseRatio * 50 + (passed ? 30 : 0);
+
+  if (passed) {
+    // Submission speed bonus: up to +20 points for submitting quickly, 0 at end of round
+    score += (1 - timeFraction) * 20;
+
+    // Relative execution-time bonus/penalty, capped to [-10, +10] so ms differences never dominate
+    if (averageExecutionTime > 0 && executionTime > 0) {
+      const relativeDiff =
+        (averageExecutionTime - executionTime) / averageExecutionTime;
+      const execAdjustment = Math.max(
+        -MAX_EXEC_ADJUSTMENT,
+        Math.min(MAX_EXEC_ADJUSTMENT, relativeDiff * 15),
+      );
+      score += execAdjustment;
+    }
+  } else if (testCasesPassed > 0) {
+    // Small speed penalty (up to -10) for partial credit submissions
+    score -= timeFraction * 10;
   }
-  score -= submitTime;
 
-  // Clamp score to a minimum of 0
-  score = Math.max(0, Math.round(score));
-
-  // Clamp score to a maximum of 100
-  score = Math.min(100, score);
-
-  // Ceil the score to the nearest integer
-  score = Math.ceil(score);
-
-  return score;
+  // Clamp score to [0, 100] and round to nearest integer
+  return Math.min(100, Math.max(0, Math.round(score)));
 };
 
 // Calculate scores
 export const calculateAllScores = (io, code, roundData) => {
+  // Compute effective round duration in seconds (falls back to default if timestamps aren't set)
+  const roundDurationSec =
+    roundData.roundStartTime && roundData.roundEndsAt
+      ? (roundData.roundEndsAt - roundData.roundStartTime) / 1000
+      : DEFAULT_ROUND_DURATION_SEC;
+
   // Calculate scores for all players
   if (roundData.roundResults) {
     roundData.roundResults.forEach((result) => {
       result.score = calculateScore(
         result,
-        roundData.averageExecutionTime[result.languageUsed],
+        roundData.averageExecutionTime?.[result.languageUsed],
+        roundDurationSec,
       );
     });
   }

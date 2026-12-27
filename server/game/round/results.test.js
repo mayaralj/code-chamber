@@ -143,6 +143,42 @@ describe("calculateScore", () => {
     });
     expect(Number.isInteger(calculateScore(result, 90))).toBe(true);
   });
+
+  it("does not slam a passing submission to 0 when submitTime exceeds 110s", () => {
+    const result = makeResult({
+      passed: true,
+      testCasesPassed: 3,
+      numOfTestCases: 3,
+      executionTime: 100,
+      submitTime: 180,
+    });
+    const score = calculateScore(result, 100, 300);
+    expect(score).toBe(88);
+  });
+
+  it("caps execution time penalty so a 20ms slower passing submission is not slammed to 0", () => {
+    const result = makeResult({
+      passed: true,
+      testCasesPassed: 3,
+      numOfTestCases: 3,
+      executionTime: 50,
+      submitTime: 10,
+    });
+    const score = calculateScore(result, 30, 300);
+    expect(score).toBeGreaterThanOrEqual(85);
+    expect(score).toBeLessThan(100);
+  });
+
+  it("does not award execution speed bonus to failed submissions", () => {
+    const result = makeResult({
+      passed: false,
+      testCasesPassed: 0,
+      numOfTestCases: 3,
+      executionTime: 1,
+      submitTime: 2,
+    });
+    expect(calculateScore(result, 5000, 300)).toBe(0);
+  });
 });
 
 // calculateAllScores tests

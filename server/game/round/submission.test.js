@@ -350,6 +350,34 @@ describe("processSubmission", () => {
 
     expect(room.roundData[1].averageExecutionTime.javascript).toBe(150);
   });
+
+  it("computes the true arithmetic mean for 3+ submissions in the same language", async () => {
+    db.query.mockResolvedValue({ rows: [{ id: 1 }] });
+
+    const player1 = makePlayer({ userId: "u1", socketId: "s1" });
+    const player2 = makePlayer({ userId: "u2", socketId: "s2" });
+    const player3 = makePlayer({ userId: "u3", socketId: "s3" });
+    const room = makeRoom(player1);
+    room.players.push(player2, player3);
+    rooms["ROOM1"] = room;
+    const io = makeIo();
+
+    for (const [player, execTime] of [
+      [player1, 100],
+      [player2, 100],
+      [player3, 100],
+    ]) {
+      runCode.mockResolvedValueOnce({
+        passed: true,
+        testCasesPassed: 1,
+        executionTime: execTime,
+        languageUsed: "javascript",
+      });
+      await processSubmission(io, "ROOM1", player, "code", "javascript", 1);
+    }
+
+    expect(room.roundData[1].averageExecutionTime.javascript).toBe(100);
+  });
 });
 
 // Handle submit code tests

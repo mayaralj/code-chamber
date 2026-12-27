@@ -248,12 +248,19 @@ export const processSubmission = async (
   if (!roundData.averageExecutionTime) {
     roundData.averageExecutionTime = {};
   }
-  if (!roundData.averageExecutionTime[language]) {
-    roundData.averageExecutionTime[language] = result.executionTime || 0;
-  } else if (result.executionTime) {
-    roundData.averageExecutionTime[language] =
-      (roundData.averageExecutionTime[language] + result.executionTime) /
-      roundData.roundResults.filter((r) => r.languageUsed === language).length;
+  const langExecTimes = roundData.roundResults
+    .filter(
+      (r) =>
+        r.languageUsed === language &&
+        Number.isFinite(r.executionTime) &&
+        r.executionTime > 0,
+    )
+    .map((r) => r.executionTime);
+  if (langExecTimes.length > 0) {
+    const sum = langExecTimes.reduce((acc, t) => acc + t, 0);
+    roundData.averageExecutionTime[language] = sum / langExecTimes.length;
+  } else {
+    roundData.averageExecutionTime[language] = 0;
   }
 
   return result;
