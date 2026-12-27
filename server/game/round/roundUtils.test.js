@@ -317,9 +317,26 @@ describe("trackMatch", () => {
     expect(db.query).not.toHaveBeenCalled();
   });
 
-  it("skips the update for guest players", async () => {
-    await trackMatch({ userId: "u1", isGuest: true }, "r1", true, 100);
+  it("skips the update for guest players when matchId is missing", async () => {
+    await trackMatch({ userId: "guest-1", isGuest: true }, "r1", true, 100);
     expect(db.query).not.toHaveBeenCalled();
+  });
+
+  it("updates guest match records by matchId", async () => {
+    db.query.mockResolvedValue({ rowCount: 1 });
+    const guest = {
+      userId: "guest-1",
+      username: "guest-abcd",
+      isGuest: true,
+      matchId: 42,
+    };
+
+    await trackMatch(guest, "r1", true, 180);
+
+    expect(db.query).toHaveBeenCalledWith(
+      expect.stringContaining("WHERE id = $3"),
+      [true, 180, 42],
+    );
   });
 
   it("skips the update when roomId is missing", async () => {

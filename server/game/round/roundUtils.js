@@ -153,17 +153,27 @@ export const startRoundTimer = async (io, code, roundData, ROUND_TIMER) => {
 
 // Helper to update matches table for player
 export const trackMatch = async (player, roomId, isWinner, survivalTime) => {
-  if (!player || !player.userId || player.isGuest) return;
-  if (!roomId) return;
+  if (!player || !roomId) return;
+  const isGuest = Boolean(player.isGuest || player.userId?.startsWith("guest"));
+  if (!isGuest && !player.userId) return;
+  if (isGuest && player.matchId == null) return;
 
   // Update the matches table for the player with the result of the match
   try {
-    const { rowCount } = await db.query(
-      `UPDATE matches SET won = $1, survival_time = $2 WHERE room_id = $3 AND user_id = $4`,
-      [isWinner, survivalTime, roomId, player.userId],
-    );
-    if (rowCount > 0) {
-      queueLeaderboard();
+    const queryResult =
+      player.matchId != null
+        ? await db.query(
+            `UPDATE matches SET won = $1, survival_time = $2 WHERE id = $3`,
+            [isWinner, survivalTime, player.matchId],
+          )
+        : await db.query(
+            `UPDATE matches SET won = $1, survival_time = $2 WHERE room_id = $3 AND user_id = $4`,
+            [isWinner, survivalTime, roomId, player.userId],
+          );
+    if (queryResult?.rowCount > 0) {
+      if (!isGuest) {
+        queueLeaderboard();
+      }
       queueLiveStats();
     }
     console.log(

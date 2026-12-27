@@ -60,9 +60,17 @@ describe("trackBeforeMatch", () => {
     expect(db.query).not.toHaveBeenCalled();
   });
 
-  it("skips insert for guest players", async () => {
-    await trackBeforeMatch({ userId: "u1", isGuest: true }, room);
-    expect(db.query).not.toHaveBeenCalled();
+  it("inserts an anonymous match record (user_id = null) and stores matchId for guest players", async () => {
+    db.query.mockResolvedValue({ rows: [{ id: 42 }] });
+    const guest = { userId: "guest-123", isGuest: true };
+
+    await trackBeforeMatch(guest, room);
+
+    expect(db.query).toHaveBeenCalledWith(
+      expect.stringContaining("INSERT INTO matches"),
+      [room.roomId, null, room.host.userId, false, room.difficulty],
+    );
+    expect(guest.matchId).toBe(42);
   });
 
   it("skips insert when room is missing", async () => {

@@ -115,14 +115,21 @@ describe("trackSubmission", () => {
     expect(db.query).not.toHaveBeenCalled();
   });
 
-  it("skips insert for guest players", async () => {
-    await trackSubmission(
-      { userId: "u1", isGuest: true },
+  it("inserts an anonymous submission (user_id = null) for guest players", async () => {
+    db.query.mockResolvedValue({ rows: [{ id: 99 }] });
+
+    const id = await trackSubmission(
+      { userId: "guest-123", username: "guest-abcd", isGuest: true },
       validResult,
       "room1",
       1,
     );
-    expect(db.query).not.toHaveBeenCalled();
+
+    expect(id).toBe(99);
+    expect(db.query).toHaveBeenCalledWith(
+      expect.stringContaining("INSERT INTO submissions"),
+      [null, "room1", 1, "javascript", "easy", true, 120, 5, 3, 3],
+    );
   });
 
   it("skips insert when result is missing", async () => {

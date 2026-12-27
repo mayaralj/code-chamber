@@ -112,11 +112,13 @@ export const processRoundElims = (io, code, roundData, roundEvents) => {
       ", ",
     )}`,
   );
-  // track submission eliminations for each player in db
+  // track submission eliminations for each logged-in player in db (guests don't have match history)
   Promise.all(
-    roundData.roundResults.map((result) =>
-      trackSubmissionElimination(result.submissionId, eliminatedPlayersIds),
-    ),
+    roundData.roundResults
+      .filter((result) => !result.player?.isGuest)
+      .map((result) =>
+        trackSubmissionElimination(result.submissionId, eliminatedPlayersIds),
+      ),
   ).catch((err) => {
     console.error(
       `Error tracking submission eliminations for room ${code}:`,

@@ -52,7 +52,12 @@ export const notifySubmission = (io, socketId, room, code, result) => {
 // Helper to update players db with submission results
 export const trackSubmission = async (player, result, roomId, roundNumber) => {
   // Validate
-  if (!player || !player.userId || player.isGuest) {
+  if (!player) {
+    console.log("No player to update submission for");
+    return;
+  }
+  const isGuest = Boolean(player.isGuest || player.userId?.startsWith("guest"));
+  if (!isGuest && !player.userId) {
     console.log("No player to update submission for");
     return;
   }
@@ -87,6 +92,8 @@ export const trackSubmission = async (player, result, roomId, roundNumber) => {
     return;
   }
 
+  const userId = isGuest ? null : player.userId;
+
   try {
     const { rows } = await db.query(
       `INSERT INTO submissions (
@@ -96,7 +103,7 @@ export const trackSubmission = async (player, result, roomId, roundNumber) => {
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
      RETURNING id`,
       [
-        player.userId,
+        userId,
         roomId,
         roundNumber,
         languageUsed,
@@ -108,9 +115,11 @@ export const trackSubmission = async (player, result, roomId, roundNumber) => {
         testCasesPassed,
       ],
     );
-    queueLeaderboard();
+    if (!isGuest) {
+      queueLeaderboard();
+    }
     queueLiveStats();
-    return rows[0]?.id;
+    return rows?.[0]?.id;
   } catch (error) {
     console.error(
       `Error inserting submission for player ${player.username} in room ${roomId}:`,
